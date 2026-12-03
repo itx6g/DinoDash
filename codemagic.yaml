@@ -1,0 +1,21 @@
+workflows:
+  dino-dash-android:
+    name: Dino Dash Android APK
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+    scripts:
+      - name: Generate Android platform
+        script: flutter create --platforms=android .
+      - name: Set Android app label
+        script: |
+          sed -i.bak 's/android:label="dino_dash"/android:label="Dino Dash"/' android/app/src/main/AndroidManifest.xml || true
+      - name: Install Flutter packages
+        script: flutter pub get
+      - name: Generate launcher icons
+        script: dart run flutter_launcher_icons
+      - name: Build release APK
+        script: flutter build apk --release
+    artifacts:
+      - build/app/outputs/flutter-apk/app-release.apk
