@@ -1,4 +1,5 @@
 
+
 workflows:
   dino-dash-android:
     name: Dino Dash Android APK
@@ -24,15 +25,22 @@ workflows:
           import re
 
           p = Path("android/app/src/main/AndroidManifest.xml")
+
+          if not p.exists():
+              raise SystemExit("AndroidManifest.xml not found")
+
           s = p.read_text(encoding="utf-8")
+
           s, count = re.subn(
               r'android:label="[^"]*"',
               'android:label="Dino Dash"',
               s,
               count=1
           )
+
           if count == 0:
               raise SystemExit("App label not found")
+
           p.write_text(s, encoding="utf-8")
           PY
 
@@ -40,18 +48,26 @@ workflows:
         script: |
           flutter pub get
 
-      - name: Generate app launcher icon
-        script: |
-          dart run flutter_launcher_icons
-
       - name: Build release APK
         script: |
           cd android
           chmod +x gradlew
-          ./gradlew :app:assembleRelease -x :webview_flutter_android:lintVitalAnalyzeRelease
-          cd ..
-          mkdir -p artifacts
-          cp android/app/build/outputs/apk/release/app-release.apk artifacts/Dino-Dash.apk
 
-        artifacts:
-  - build/app/outputs/flutter-apk/Dino-Dash.apk
+          ./gradlew :app:assembleRelease \
+            -x :webview_flutter_android:lintVitalAnalyzeRelease
+
+          cd ..
+
+          APK=$(find android/app/build/outputs -type f -name "*.apk" ! -path "*androidTest*" | head -n 1)
+
+          if [ -z "$APK" ]; then
+            echo "ERROR: APK file not found"
+            exit 1
+          fi
+
+          cp "$APK" Dino-Dash.apk
+
+          echo "APK successfully prepared: Dino-Dash.apk"
+
+    artifacts:
+      - Dino-Dash.apk
