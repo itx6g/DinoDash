@@ -52,5 +52,5 @@ workflows:
             -x :webview_flutter_android:lintVitalAnalyzeRelease
 
     artifacts:
-      - android/app/build/outputs/apk/release/app-release.apk
+  - "**/*.apk"
       
