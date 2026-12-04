@@ -25,17 +25,14 @@ workflows:
 
           p = Path("android/app/src/main/AndroidManifest.xml")
           s = p.read_text(encoding="utf-8")
-
           s, count = re.subn(
               r'android:label="[^"]*"',
               'android:label="Dino Dash"',
               s,
               count=1
           )
-
           if count == 0:
               raise SystemExit("App label not found")
-
           p.write_text(s, encoding="utf-8")
           PY
 
@@ -52,6 +49,9 @@ workflows:
           cd android
           chmod +x gradlew
           ./gradlew :app:assembleRelease -x :webview_flutter_android:lintVitalAnalyzeRelease
+          cd ..
+          mkdir -p artifacts
+          cp android/app/build/outputs/apk/release/app-release.apk artifacts/Dino-Dash.apk
 
     artifacts:
-  - android/app/build/outputs/flutter-apk/*.apk
+      - artifacts/*.apk
