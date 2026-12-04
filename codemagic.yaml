@@ -1,3 +1,4 @@
+
 workflows:
   dino-dash-android:
     name: Dino Dash Android APK
@@ -9,75 +10,47 @@ workflows:
       java: 17
 
     scripts:
-      - name: Generate Android project files
+      - name: Generate Android project
         script: |
           flutter create \
             --project-name dino_dash \
             --platforms=android \
             --org com.itx5g .
 
-      - name: Configure Android app and release lint workaround
+      - name: Set app display name
         script: |
           python3 - <<'PY'
           from pathlib import Path
           import re
 
-          manifest = Path(
-              "android/app/src/main/AndroidManifest.xml"
-          )
-
-          if not manifest.is_file():
+          p = Path("android/app/src/main/AndroidManifest.xml")
+          if not p.exists():
               raise SystemExit("AndroidManifest.xml not found")
 
-          content = manifest.read_text(encoding="utf-8")
-
-          content, count = re.subn(
+          s = p.read_text(encoding="utf-8")
+          s, count = re.subn(
               r'android:label="[^"]*"',
               'android:label="Dino Dash"',
-              content,
+              s,
               count=1
           )
-
           if count == 0:
               raise SystemExit("App label not found")
 
-          manifest.write_text(content, encoding="utf-8")
-
-          gradle = Path("android/app/build.gradle.kts")
-
-          if not gradle.is_file():
-              raise SystemExit("build.gradle.kts not found")
-
-          gradle_text = gradle.read_text(encoding="utf-8")
-
-          marker = "// DINO_DASH_RELEASE_LINT_WORKAROUND"
-
-          workaround = '''
-          // DINO_DASH_RELEASE_LINT_WORKAROUND
-          tasks.configureEach {
-              if (name.startsWith("lint", ignoreCase = true) &&
-                  name.endsWith("Release", ignoreCase = true)) {
-                  enabled = false
-              }
-          }
-          '''
-
-          if marker not in gradle_text:
-              gradle_text = gradle_text.rstrip() + "\n" + workaround
-
-          gradle.write_text(gradle_text, encoding="utf-8")
-
-          if "enabled = false" not in gradle.read_text():
-              raise SystemExit("Lint workaround failed")
-
-          print("Android configuration completed")
+          p.write_text(s, encoding="utf-8")
           PY
 
-      - name: Resolve Flutter packages
-        script: flutter pub get
+      - name: Install Flutter packages
+        script: |
+          flutter pub get
 
       - name: Build release APK
-        script: flutter build apk --release
+        script: |
+          cd android
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease \
+            -x :webview_flutter_android:lintVitalAnalyzeRelease
 
     artifacts:
-      - build/**/outputs/**/*.apk
+      - android/app/build/outputs/apk/release/app-release.apk
+      
