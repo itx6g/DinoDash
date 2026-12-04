@@ -1,3 +1,4 @@
+
 workflows:
   dino-dash-android:
     name: Dino Dash Android APK
@@ -23,10 +24,6 @@ workflows:
           import re
 
           p = Path("android/app/src/main/AndroidManifest.xml")
-
-          if not p.exists():
-              raise SystemExit("AndroidManifest.xml not found")
-
           s = p.read_text(encoding="utf-8")
 
           s, count = re.subn(
@@ -46,16 +43,15 @@ workflows:
         script: |
           flutter pub get
 
+      - name: Generate app launcher icon
+        script: |
+          dart run flutter_launcher_icons
+
       - name: Build release APK
         script: |
           cd android
           chmod +x gradlew
           ./gradlew :app:assembleRelease -x :webview_flutter_android:lintVitalAnalyzeRelease
 
-      - name: Locate generated APK
-        script: |
-          echo "Searching for generated APK files..."
-          find . -type f -name "*.apk" -print -exec ls -lh {} \;
-
     artifacts:
-      - "**/*.apk"
+      - android/app/build/outputs/apk/release/*.apk
