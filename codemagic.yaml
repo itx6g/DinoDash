@@ -54,4 +54,4 @@ workflows:
           ./gradlew :app:assembleRelease -x :webview_flutter_android:lintVitalAnalyzeRelease
 
     artifacts:
-      - android/app/build/outputs/apk/release/*.apk
+  - android/app/build/outputs/flutter-apk/*.apk
