@@ -1,5 +1,3 @@
-
-
 workflows:
   dino-dash-android:
     name: Dino Dash Android APK
@@ -54,6 +52,10 @@ workflows:
           chmod +x gradlew
           ./gradlew :app:assembleRelease -x :webview_flutter_android:lintVitalAnalyzeRelease
 
+      - name: Locate generated APK
+        script: |
+          echo "Searching for generated APK files..."
+          find . -type f -name "*.apk" -print -exec ls -lh {} \;
+
     artifacts:
-      - android/app/build/outputs/apk/release/app-release.apk
-      
+      - "**/*.apk"
