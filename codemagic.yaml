@@ -1,4 +1,5 @@
 
+
 workflows:
   dino-dash-android:
     name: Dino Dash Android APK
@@ -10,7 +11,7 @@ workflows:
       java: 17
 
     scripts:
-      - name: Generate Android project
+      - name: Generate Android project files
         script: |
           flutter create \
             --project-name dino_dash \
@@ -24,16 +25,19 @@ workflows:
           import re
 
           p = Path("android/app/src/main/AndroidManifest.xml")
+
           if not p.exists():
               raise SystemExit("AndroidManifest.xml not found")
 
           s = p.read_text(encoding="utf-8")
+
           s, count = re.subn(
               r'android:label="[^"]*"',
               'android:label="Dino Dash"',
               s,
               count=1
           )
+
           if count == 0:
               raise SystemExit("App label not found")
 
@@ -48,9 +52,8 @@ workflows:
         script: |
           cd android
           chmod +x gradlew
-          ./gradlew :app:assembleRelease \
-            -x :webview_flutter_android:lintVitalAnalyzeRelease
+          ./gradlew :app:assembleRelease -x :webview_flutter_android:lintVitalAnalyzeRelease
 
     artifacts:
-  - "**/*.apk"
+      - android/app/build/outputs/apk/release/app-release.apk
       
